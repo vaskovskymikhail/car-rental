@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<section class="hero">
+  <div class="hero-text">
+    <h1>Прокат автомобилей в Минске</h1>
+    <p>Выберите даты и пункт выдачи. До бронирования вы увидите стоимость аренды с учётом скидки, цену дополнительных услуг и сумму залога.</p>
+  </div>
+  <form class="card search-form" method="get" action="/cars">
+    <h2>Найти свободный автомобиль</h2>
+    <div class="grid2">
+      <label>Получение<input type="datetime-local" name="start" required data-min-now></label>
+      <label>Возврат<input type="datetime-local" name="end" required data-min-now></label>
+    </div>
+    <div class="grid2">
+      <label>Класс
+        <select name="classId"><option value="">Любой</option>
+          <% classes.forEach(c => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+        </select></label>
+      <label>Пункт выдачи
+        <select name="branchId"><option value="">Любой</option>
+          <% branches.forEach(b => { %><option value="<%= b.id %>"><%= b.name %></option><% }) %>
+        </select></label>
+    </div>
+    <button class="btn btn-accent btn-block">Показать свободные автомобили</button>
+  </form>
+</section>
+
+<section>
+  <h2 class="section-title">Классы автомобилей</h2>
+  <div class="grid-classes">
+    <% classes.forEach(c => { %>
+      <a class="card class-card" href="/cars?classId=<%= c.id %>">
+        <h3><%= c.name %></h3>
+        <p class="muted"><%= c.description %></p>
+        <div class="price">от <b><%= rateFrom[c.id].toFixed(0) %></b> BYN/сут</div>
+        <div class="small muted">Залог <%= money(c.deposit) %> · водитель от <%= c.min_driver_age %> лет</div>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">Свободны сейчас</h2>
+  <div class="grid-cars">
+    <% cars.forEach(car => { %><%- include('../partials/car-card', { car, qs: '' }) %><% }) %>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature"><b>1</b><h3>Выберите автомобиль</h3><p>Фильтр по датам показывает только свободные на ваш период машины.</p></div>
+  <div class="feature"><b>2</b><h3>Забронируйте онлайн</h3><p>Стоимость с учетом тарифа, услуг и скидки рассчитывается сразу.</p></div>
+  <div class="feature"><b>3</b><h3>Получите ключи</h3><p>Менеджер подтвердит бронь и оформит договор в пункте выдачи.</p></div>
+</section>
+<%- include('../partials/footer') %>

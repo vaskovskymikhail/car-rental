@@ -1,0 +1,19 @@
+<article class="card car-card">
+  <a href="/cars/<%= car.id %><%= typeof qs !== 'undefined' && qs ? '?' + qs : '' %>" class="car-img">
+    <% if (car.image_id) { %><img src="/images/<%= car.image_id %>" alt="<%= car.brand %> <%= car.model %>" loading="lazy"><% } %>
+    <span class="chip"><%= car.class_name %></span>
+  </a>
+  <div class="car-body">
+    <h3><%= car.brand %> <%= car.model %> <small><%= car.year %></small></h3>
+    <ul class="specs">
+      <li><%= car.transmission %></li>
+      <li><%= car.fuel %></li>
+      <li>Мест <%= car.seats %></li>
+    </ul>
+    <div class="car-foot">
+      <div class="price">от <b><%= Number(car.rate_from).toFixed(0) %></b> BYN/сут</div>
+      <a class="btn btn-primary btn-sm" href="/cars/<%= car.id %><%= typeof qs !== 'undefined' && qs ? '?' + qs : '' %>">Выбрать</a>
+    </div>
+    <div class="muted small"><%= car.branch_name %></div>
+  </div>
+</article>

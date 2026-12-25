@@ -1,0 +1,114 @@
+<%- include('../partials/header') %>
+<% const staff = user.role !== 'client'; const overdue = b.status === 'issued' && new Date(b.end_at) < new Date(); %>
+<p class="crumbs"><a href="<%= staff ? '/manage' : '/profile' %>"><%= staff ? 'Бронирования' : 'Личный кабинет' %></a> / №<%= b.id %></p>
+<h1>Бронирование №<%= b.id %> <%- badge('booking', b.status) %> <% if (overdue) { %><span class="badge badge-danger">Просрочен возврат</span><% } %></h1>
+
+<div class="booking-grid">
+  <section class="card">
+    <div class="booking-car">
+      <% if (b.image_id) { %><img src="/images/<%= b.image_id %>" alt=""><% } %>
+      <div><h2><%= b.brand %> <%= b.model %></h2><p class="muted"><%= b.class_name %> · <%= b.plate %></p></div>
+    </div>
+    <table class="table props">
+      <tr><th>Клиент</th><td><%= b.client_name %><br><small class="muted"><%= b.client_email %> · <%= b.client_phone %></small></td></tr>
+      <tr><th>Получение</th><td><%= dateTime(b.start_at) %>, <%= b.pickup_branch %></td></tr>
+      <tr><th>Возврат</th><td><%= dateTime(b.end_at) %>, <%= b.return_branch %></td></tr>
+      <tr><th>Длительность</th><td><%= b.days %> сут. (лимит пробега <%= b.daily_km_limit * b.days %> км)</td></tr>
+      <tr><th>Создано</th><td><%= dateTime(b.created_at) %><%= b.manager_name ? ', менеджер: ' + b.manager_name : '' %></td></tr>
+      <% if (b.comment) { %><tr><th>Комментарий</th><td><%= b.comment %></td></tr><% } %>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Расчет стоимости</h2>
+    <table class="table calc">
+      <tr><td>Аренда автомобиля, <%= b.days %> сут.</td><td><%= money(b.base_cost) %></td></tr>
+      <% services.forEach(s => { %><tr><td><%= s.name %></td><td><%= money(s.amount) %></td></tr><% }) %>
+      <% if (Number(b.discount_pct) > 0) { %><tr><td>Скидка программы лояльности <%= b.discount_pct %> %</td><td>−<%= money(b.base_cost * b.discount_pct / 100) %></td></tr><% } %>
+      <tr class="total"><td>Итого к оплате</td><td><%= money(b.total_cost) %></td></tr>
+      <tr><td>Залог (возвратный)</td><td><%= money(b.deposit) %></td></tr>
+      <% if (Number(b.cancel_fee) > 0) { %><tr><td>Плата за позднюю отмену</td><td><%= money(b.cancel_fee) %></td></tr><% } %>
+    </table>
+  </section>
+</div>
+
+<% if (rental) { %>
+<section class="card">
+  <h2>Договор <%= rental.contract_no %></h2>
+  <div class="grid2">
+    <table class="table props">
+      <tr><th>Выдан</th><td><%= dateTime(rental.issued_at) %>, <%= rental.issued_name %></td></tr>
+      <tr><th>Пробег при выдаче</th><td><%= rental.start_mileage.toLocaleString('ru-RU') %> км</td></tr>
+      <tr><th>Топливо при выдаче</th><td><%= fuel(rental.fuel_out) %></td></tr>
+    </table>
+    <table class="table props">
+      <tr><th>Возвращен</th><td><%= rental.returned_at ? dateTime(rental.returned_at) + ', ' + rental.received_name : '—' %></td></tr>
+      <tr><th>Пробег при возврате</th><td><%= rental.end_mileage ? rental.end_mileage.toLocaleString('ru-RU') + ' км (+' + (rental.end_mileage - rental.start_mileage) + ')' : '—' %></td></tr>
+      <tr><th>Итоговая стоимость</th><td><%= rental.final_cost ? money(rental.final_cost) : '—' %></td></tr>
+    </table>
+  </div>
+  <% if (penalties.length) { %>
+    <h3>Штрафы и доплаты</h3>
+    <table class="table"><thead><tr><th>Вид</th><th>Описание</th><th>Сумма</th></tr></thead><tbody>
+      <% penalties.forEach(p => { %><tr><td><%= STATUS.penalty[p.type] %></td><td><%= p.description %></td><td><%= money(p.amount) %></td></tr><% }) %>
+    </tbody></table>
+  <% } %>
+</section>
+<% } %>
+
+<% if (staff && payments.length) { %>
+<section class="card">
+  <h2>Платежи</h2>
+  <table class="table"><thead><tr><th>Дата</th><th>Вид</th><th>Способ</th><th>Кассир</th><th>Сумма</th></tr></thead><tbody>
+    <% payments.forEach(p => { %><tr><td><%= dateTime(p.created_at) %></td><td><%= STATUS.payment[p.kind] %></td><td><%= STATUS.method[p.method] %></td><td><%= p.cashier || '—' %></td><td class="<%= p.amount < 0 ? 'neg' : '' %>"><%= money(p.amount) %></td></tr><% }) %>
+  </tbody></table>
+</section>
+<% } %>
+
+<div class="actions">
+  <% if (!staff && ['new', 'confirmed'].includes(b.status)) { %>
+    <form method="post" action="/bookings/<%= b.id %>/cancel" data-confirm="<%= cancelFee > 0 ? `До начала аренды менее 24 часов. Будет удержана плата ${cancelFee.toFixed(2)} BYN. Отменить бронирование?` : 'Отменить бронирование бесплатно?' %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger">Отменить бронирование</button>
+    </form>
+  <% } %>
+  <% if (staff && b.status === 'new') { %>
+    <form method="post" action="/manage/bookings/<%= b.id %>/confirm"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-primary">Подтвердить</button></form>
+  <% } %>
+  <% if (staff && ['new', 'confirmed'].includes(b.status)) { %>
+    <form method="post" action="/manage/bookings/<%= b.id %>/cancel" data-confirm="Отменить бронирование?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger">Отменить</button></form>
+  <% } %>
+</div>
+
+<% if (staff && b.status === 'confirmed') { %>
+<form class="card form-inline-card" method="post" action="/manage/bookings/<%= b.id %>/issue" data-confirm="Оформить договор и выдать автомобиль?">
+  <h2>Выдача автомобиля</h2>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="grid3">
+    <label>Пробег при выдаче<input value="<%= b.car_mileage.toLocaleString('ru-RU') %> км" disabled></label>
+    <label>Уровень топлива, восьмых бака<input type="number" name="fuelOut" min="0" max="8" value="8" required></label>
+    <label>Способ оплаты<select name="method"><option value="card">Карта</option><option value="cash">Наличные</option></select></label>
+  </div>
+  <p>К оплате: аренда <b><%= money(b.total_cost) %></b> + залог <b><%= money(b.deposit) %></b> = <b><%= money(Number(b.total_cost) + Number(b.deposit)) %></b></p>
+  <button class="btn btn-accent">Выдать автомобиль и принять оплату</button>
+</form>
+<% } %>
+
+<% if (staff && b.status === 'issued') { %>
+<form class="card form-inline-card" method="post" action="/manage/bookings/<%= b.id %>/return" id="return-form" data-booking="<%= b.id %>" data-confirm="Подтвердить прием автомобиля и окончательный расчет?">
+  <h2>Прием автомобиля</h2>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="grid3">
+    <label>Дата и время возврата<input type="datetime-local" name="returnedAt" value="<%= inputDT(new Date()) %>" required></label>
+    <label>Пробег при возврате, км<input type="number" name="endMileage" min="<%= rental.start_mileage %>" value="<%= rental.start_mileage %>" required></label>
+    <label>Топливо, восьмых бака<input type="number" name="fuelIn" min="0" max="8" value="<%= rental.fuel_out %>" required></label>
+  </div>
+  <div class="grid3">
+    <label>Сумма ущерба по акту, BYN<input type="number" name="damageAmount" min="0" step="0.01" value="0"></label>
+    <label>Описание повреждений<input name="damageNote" maxlength="300" placeholder="нет"></label>
+    <label>Способ расчета<select name="method"><option value="card">Карта</option><option value="cash">Наличные</option></select></label>
+  </div>
+  <div id="return-preview" class="preview" aria-live="polite"></div>
+  <button class="btn btn-accent">Принять автомобиль</button>
+</form>
+<% } %>
+<%- include('../partials/footer') %>

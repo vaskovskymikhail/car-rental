@@ -1,0 +1,88 @@
+<%- include('../partials/header') %>
+<h1>Справочники и тарифы</h1>
+
+<section class="card">
+  <h2>Классы автомобилей и тарифная сетка</h2>
+  <% classes.forEach(c => { %>
+  <details class="ref-block">
+    <summary><b><%= c.name %></b> — залог <%= money(c.deposit) %>, лимит <%= c.daily_km_limit %> км/сут, водитель от <%= c.min_driver_age %> лет / стаж <%= c.min_experience %></summary>
+    <form class="grid-form" method="post" action="/admin/classes">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= c.id %>">
+      <label>Название<input name="name" value="<%= c.name %>" required></label>
+      <label>Залог, BYN<input type="number" step="0.01" name="deposit" value="<%= c.deposit %>"></label>
+      <label>Лимит, км/сут<input type="number" name="dailyKmLimit" value="<%= c.daily_km_limit %>"></label>
+      <label>Перепробег, BYN/км<input type="number" step="0.01" name="overmileageFee" value="<%= c.overmileage_fee %>"></label>
+      <label>Мин. возраст<input type="number" name="minDriverAge" value="<%= c.min_driver_age %>"></label>
+      <label>Мин. стаж<input type="number" name="minExperience" value="<%= c.min_experience %>"></label>
+      <label class="wide">Описание<input name="description" value="<%= c.description %>"></label>
+      <button class="btn btn-primary btn-sm">Сохранить класс</button>
+    </form>
+    <table class="table compact">
+      <thead><tr><th>От, сут</th><th>До, сут</th><th>Ставка, BYN/сут</th><th></th></tr></thead>
+      <tbody>
+      <% tariffs.filter(t => t.class_id === c.id).forEach(t => { %>
+        <tr><td colspan="4">
+          <form class="inline-form" method="post" action="/admin/tariffs">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= t.id %>"><input type="hidden" name="classId" value="<%= c.id %>">
+            <input type="number" name="minDays" min="1" value="<%= t.min_days %>"> <input type="number" name="maxDays" min="1" value="<%= t.max_days ?? '' %>" placeholder="∞">
+            <input type="number" step="0.01" name="dailyRate" value="<%= t.daily_rate %>"> <button class="btn btn-ghost btn-sm">Сохранить</button>
+            <button class="btn btn-danger btn-sm" formaction="/admin/tariffs/<%= t.id %>/delete" data-confirm-btn="Удалить тариф?">×</button>
+          </form>
+        </td></tr>
+      <% }) %>
+      <tr><td colspan="4">
+        <form class="inline-form" method="post" action="/admin/tariffs">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="classId" value="<%= c.id %>">
+          <input type="number" name="minDays" min="1" placeholder="от" required> <input type="number" name="maxDays" min="1" placeholder="до">
+          <input type="number" step="0.01" name="dailyRate" placeholder="ставка" required> <button class="btn btn-accent btn-sm">Добавить тариф</button>
+        </form>
+      </td></tr>
+      </tbody>
+    </table>
+  </details>
+  <% }) %>
+  <details class="ref-block"><summary>+ Новый класс</summary>
+    <form class="grid-form" method="post" action="/admin/classes">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Название<input name="name" required></label><label>Залог, BYN<input type="number" step="0.01" name="deposit" required></label>
+      <label>Лимит, км/сут<input type="number" name="dailyKmLimit" value="300"></label><label>Перепробег, BYN/км<input type="number" step="0.01" name="overmileageFee" value="0.3"></label>
+      <label>Мин. возраст<input type="number" name="minDriverAge" value="21"></label><label>Мин. стаж<input type="number" name="minExperience" value="2"></label>
+      <label class="wide">Описание<input name="description"></label><button class="btn btn-accent btn-sm">Добавить класс</button>
+    </form>
+  </details>
+</section>
+
+<div class="grid2 gap">
+  <section class="card">
+    <h2>Пункты проката</h2>
+    <% branches.forEach(b => { %>
+      <form class="inline-form ref-row" method="post" action="/admin/branches">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= b.id %>">
+        <input name="name" value="<%= b.name %>" required><input name="address" value="<%= b.address %>" required><input name="phone" value="<%= b.phone %>">
+        <select name="isActive"><option value="1" <%= b.is_active ? 'selected' : '' %>>работает</option><option value="0" <%= b.is_active ? '' : 'selected' %>>закрыт</option></select>
+        <button class="btn btn-ghost btn-sm">Сохранить</button>
+      </form>
+    <% }) %>
+    <form class="inline-form ref-row" method="post" action="/admin/branches">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input name="name" placeholder="Название" required><input name="address" placeholder="Адрес" required><input name="phone" placeholder="Телефон">
+      <button class="btn btn-accent btn-sm">Добавить</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Дополнительные услуги</h2>
+    <% services.forEach(s => { %>
+      <form class="inline-form ref-row" method="post" action="/admin/services">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= s.id %>">
+        <input name="name" value="<%= s.name %>" required><input type="number" step="0.01" name="price" value="<%= s.price %>">
+        <select name="perDay"><option value="1" <%= s.per_day ? 'selected' : '' %>>за сутки</option><option value="0" <%= s.per_day ? '' : 'selected' %>>разово</option></select>
+        <select name="isActive"><option value="1" <%= s.is_active ? 'selected' : '' %>>активна</option><option value="0" <%= s.is_active ? '' : 'selected' %>>скрыта</option></select>
+        <button class="btn btn-ghost btn-sm">Сохранить</button>
+      </form>
+    <% }) %>
+    <form class="inline-form ref-row" method="post" action="/admin/services">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input name="name" placeholder="Название" required><input type="number" step="0.01" name="price" placeholder="Цена" required>
+      <select name="perDay"><option value="1">за сутки</option><option value="0">разово</option></select><button class="btn btn-accent btn-sm">Добавить</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/footer') %>

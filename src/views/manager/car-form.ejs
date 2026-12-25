@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<% const c = car || {}; %>
+<p class="crumbs"><a href="/manage/cars">Автопарк</a> / <%= title %></p>
+<h1><%= title %></h1>
+<form class="card" method="post" enctype="multipart/form-data" action="/manage/cars<%= car ? '/' + car.id : '' %>?_csrf=<%= csrf %>">
+  <div class="grid3">
+    <label>Марка<input name="brand" required maxlength="50" value="<%= c.brand || '' %>"></label>
+    <label>Модель<input name="model" required maxlength="50" value="<%= c.model || '' %>"></label>
+    <label>Год выпуска<input type="number" name="year" min="2000" max="2100" required value="<%= c.year || new Date().getFullYear() %>"></label>
+  </div>
+  <div class="grid3">
+    <label>Госномер<input name="plate" required placeholder="1234 AB-7" pattern="\d{4} [A-Za-zА-Яа-я]{2}-\d" value="<%= c.plate || '' %>"></label>
+    <label>VIN<input name="vin" maxlength="17" minlength="17" value="<%= c.vin || '' %>"></label>
+    <label>Цвет<input name="color" maxlength="30" value="<%= c.color || '' %>"></label>
+  </div>
+  <div class="grid3">
+    <label>Класс<select name="classId" required><% classes.forEach(k => { %><option value="<%= k.id %>" <%= k.id === c.class_id ? 'selected' : '' %>><%= k.name %></option><% }) %></select></label>
+    <label>Пункт проката<select name="branchId" required><% branches.forEach(b => { %><option value="<%= b.id %>" <%= b.id === c.branch_id ? 'selected' : '' %>><%= b.name %></option><% }) %></select></label>
+    <label>Коробка передач<select name="transmission"><% ['АКПП', 'МКПП'].forEach(t => { %><option <%= t === c.transmission ? 'selected' : '' %>><%= t %></option><% }) %></select></label>
+  </div>
+  <div class="grid3">
+    <label>Топливо<select name="fuel"><% ['Бензин', 'Дизель', 'Гибрид', 'Электро'].forEach(t => { %><option <%= t === c.fuel ? 'selected' : '' %>><%= t %></option><% }) %></select></label>
+    <label>Мест<input type="number" name="seats" min="2" max="9" value="<%= c.seats || 5 %>"></label>
+    <label>Пробег, км<input type="number" name="mileage" min="0" required value="<%= c.mileage ?? 0 %>"></label>
+  </div>
+  <div class="grid3">
+    <label>Интервал ТО, км<input type="number" name="serviceIntervalKm" min="1000" step="500" value="<%= c.service_interval_km || 10000 %>"></label>
+    <label>Фотография (JPEG, PNG, WEBP до 2 МБ)<input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-preview="#img-preview"></label>
+    <div class="img-preview" id="img-preview"><% if (c.image_id) { %><img src="/images/<%= c.image_id %>" alt=""><% } %></div>
+  </div>
+  <button class="btn btn-primary">Сохранить</button> <a class="btn btn-ghost" href="/manage/cars">Отмена</a>
+</form>
+<%- include('../partials/footer') %>

@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<h1>Рабочее место менеджера</h1>
+<div class="stats">
+  <div class="stat"><span>Свободно</span><b><%= stats.cars_free %></b><small>автомобилей</small></div>
+  <div class="stat"><span>В аренде</span><b><%= stats.cars_rented %></b><small>автомобилей</small></div>
+  <div class="stat"><span>На ТО</span><b><%= stats.cars_service %></b><small>автомобилей</small></div>
+  <div class="stat stat-info"><span>Новые брони</span><b><%= stats.bookings_new %></b><small>ждут подтверждения</small></div>
+  <div class="stat <%= stats.overdue ? 'stat-danger' : '' %>"><span>Просрочен возврат</span><b><%= stats.overdue %></b><small>договоров</small></div>
+  <div class="stat"><span>Выручка за месяц</span><b><%= money(stats.month_revenue) %></b><small>аренда и штрафы</small></div>
+</div>
+
+<div class="tabs">
+  <% [['', 'Все'], ['new', 'Новые'], ['confirmed', 'Подтвержденные'], ['issued', 'Выданные'], ['closed', 'Завершенные'], ['cancelled', 'Отмененные'], ['expired', 'Аннулированные']].forEach(([k, label]) => { %>
+    <a href="/manage<%= k ? '?status=' + k : '' %>" class="tab <%= status === k ? 'active' : '' %>"><%= label %><% if (k && counts[k]) { %> <span class="count"><%= counts[k] %></span><% } %></a>
+  <% }) %>
+</div>
+<div class="table-tools"><input type="search" placeholder="Поиск по клиенту, автомобилю, номеру…" data-filter="#bookings-table"></div>
+<table class="table" id="bookings-table">
+  <thead><tr><th>№</th><th>Клиент</th><th>Автомобиль</th><th>Получение</th><th>Возврат</th><th>Пункт</th><th>Сумма</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+  <% bookings.forEach(b => { const late = b.status === 'issued' && new Date(b.end_at) < new Date(); %>
+    <tr class="<%= late ? 'row-danger' : '' %>">
+      <td><%= b.id %></td><td><%= b.client_name %><br><small class="muted"><%= b.client_phone %></small></td>
+      <td><%= b.brand %> <%= b.model %><br><small class="muted"><%= b.plate %></small></td>
+      <td><%= dateTime(b.start_at) %></td><td><%= dateTime(b.end_at) %><% if (late) { %><br><span class="badge badge-danger">просрочен</span><% } %></td>
+      <td><%= b.pickup_branch %></td><td><%= money(b.total_cost) %></td><td><%- badge('booking', b.status) %></td>
+      <td><a class="btn btn-primary btn-sm" href="/bookings/<%= b.id %>">Открыть</a></td>
+    </tr>
+  <% }) %>
+  <% if (!bookings.length) { %><tr><td colspan="9" class="empty">Нет бронирований</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('../partials/footer') %>

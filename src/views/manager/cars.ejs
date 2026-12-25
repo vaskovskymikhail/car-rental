@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<div class="page-head"><h1>Автопарк</h1><a class="btn btn-accent" href="/manage/cars/new">+ Добавить автомобиль</a></div>
+<form class="card filters" method="get">
+  <label>Класс<select name="classId"><option value="">Все</option>
+    <% classes.forEach(c => { %><option value="<%= c.id %>" <%= String(c.id) === f.classId ? 'selected' : '' %>><%= c.name %></option><% }) %></select></label>
+  <label>Пункт<select name="branchId"><option value="">Все</option>
+    <% branches.forEach(b => { %><option value="<%= b.id %>" <%= String(b.id) === f.branchId ? 'selected' : '' %>><%= b.name %></option><% }) %></select></label>
+  <label>Статус<select name="status"><option value="">Все</option>
+    <% Object.entries(STATUS.car).forEach(([k, v]) => { %><option value="<%= k %>" <%= k === f.status ? 'selected' : '' %>><%= v[0] %></option><% }) %></select></label>
+  <div class="filters-actions"><button class="btn btn-primary">Показать</button></div>
+</form>
+<table class="table">
+  <thead><tr><th></th><th>Автомобиль</th><th>Госномер</th><th>Класс</th><th>Пункт</th><th>Пробег</th><th>До ТО</th><th>Статус</th><th>Действия</th></tr></thead>
+  <tbody>
+  <% cars.forEach(c => { const left = c.service_interval_km - (c.mileage - c.last_service_km); %>
+    <tr>
+      <td class="thumb"><% if (c.image_id) { %><img src="/images/<%= c.image_id %>" alt=""><% } %></td>
+      <td><b><%= c.brand %> <%= c.model %></b><br><small class="muted"><%= c.year %>, <%= c.color %>, <%= c.transmission %></small></td>
+      <td><%= c.plate %></td><td><%= c.class_name %></td><td><%= c.branch_name %></td>
+      <td><%= c.mileage.toLocaleString('ru-RU') %> км</td>
+      <td class="<%= left <= 500 ? 'neg' : '' %>"><%= left.toLocaleString('ru-RU') %> км</td>
+      <td><%- badge('car', c.status) %></td>
+      <td class="row-actions">
+        <a class="btn btn-ghost btn-sm" href="/manage/cars/<%= c.id %>/edit">Изменить</a>
+        <% if (c.status === 'available') { %>
+          <form method="post" action="/manage/cars/<%= c.id %>/service" data-prompt="Причина направления на обслуживание" data-prompt-field="reason">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="reason"><button class="btn btn-ghost btn-sm">На ТО</button></form>
+          <form method="post" action="/manage/cars/<%= c.id %>/decommission" data-confirm="Списать автомобиль <%= c.plate %>?">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-danger btn-sm">Списать</button></form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/footer') %>

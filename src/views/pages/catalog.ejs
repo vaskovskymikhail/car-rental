@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<h1>Каталог автомобилей</h1>
+<form class="card filters" method="get" action="/cars">
+  <label>Получение<input type="datetime-local" name="start" value="<%= f.start %>" data-min-now></label>
+  <label>Возврат<input type="datetime-local" name="end" value="<%= f.end %>" data-min-now></label>
+  <label>Класс
+    <select name="classId"><option value="">Любой</option>
+      <% classes.forEach(c => { %><option value="<%= c.id %>" <%= String(c.id) === f.classId ? 'selected' : '' %>><%= c.name %></option><% }) %>
+    </select></label>
+  <label>Пункт выдачи
+    <select name="branchId"><option value="">Любой</option>
+      <% branches.forEach(b => { %><option value="<%= b.id %>" <%= String(b.id) === f.branchId ? 'selected' : '' %>><%= b.name %></option><% }) %>
+    </select></label>
+  <label>КПП
+    <select name="transmission"><option value="">Любая</option>
+      <% ['АКПП', 'МКПП'].forEach(t => { %><option <%= t === f.transmission ? 'selected' : '' %>><%= t %></option><% }) %>
+    </select></label>
+  <div class="filters-actions"><button class="btn btn-primary">Применить</button><a class="btn btn-ghost" href="/cars">Сбросить</a></div>
+</form>
+<% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+<p class="muted"><% if (byDates) { %>Свободно на выбранный период: <b><%= cars.length %></b><% } else { %>Всего автомобилей: <b><%= cars.length %></b>. Укажите даты, чтобы увидеть только свободные.<% } %></p>
+<div class="grid-cars">
+  <% const qs = byDates ? `start=${encodeURIComponent(f.start)}&end=${encodeURIComponent(f.end)}` : ''; %>
+  <% cars.forEach(car => { %><%- include('../partials/car-card', { car, qs }) %><% }) %>
+</div>
+<% if (!cars.length) { %><div class="empty">Подходящих автомобилей не найдено. Измените даты или фильтры.</div><% } %>
+<%- include('../partials/footer') %>

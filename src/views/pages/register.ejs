@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="auth">
+  <form class="card auth-card" method="post" action="/register" data-validate>
+    <h1>Регистрация клиента</h1>
+    <% if (typeof error !== 'undefined') { %><div class="alert alert-error"><%= error %></div><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Фамилия, имя, отчество<input name="fullName" required minlength="5" maxlength="150" value="<%= v.fullName || '' %>"></label>
+    <label>Электронная почта<input type="email" name="email" required value="<%= v.email || '' %>"></label>
+    <label>Телефон<input type="tel" name="phone" placeholder="+375 29 123-45-67" pattern="\+?[0-9 ()\-]{7,20}" value="<%= v.phone || '' %>"></label>
+    <label>Пароль<input type="password" name="password" required minlength="8" autocomplete="new-password" data-strength></label>
+    <div class="strength" id="strength"><span></span></div>
+    <label>Повторите пароль<input type="password" name="password2" required minlength="8" autocomplete="new-password" data-match="password"></label>
+    <button class="btn btn-accent btn-block">Зарегистрироваться</button>
+    <p class="small muted">Пароль хранится в виде хеш-значения bcrypt. Паспортные данные заполняются в личном кабинете и шифруются.</p>
+  </form>
+</div>
+<%- include('../partials/footer') %>

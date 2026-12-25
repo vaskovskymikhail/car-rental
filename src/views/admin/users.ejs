@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<h1>Пользователи</h1>
+<div class="table-tools"><input type="search" placeholder="Поиск по имени или почте…" data-filter="#users-table"></div>
+<table class="table" id="users-table">
+  <thead><tr><th>ФИО</th><th>Почта</th><th>Телефон</th><th>Аренд</th><th>Зарегистрирован</th><th>Роль</th><th>Состояние</th></tr></thead>
+  <tbody>
+  <% users.forEach(u => { %>
+    <tr class="<%= u.is_blocked ? 'row-danger' : '' %>">
+      <td><b><%= u.full_name %></b></td><td><%= u.email %></td><td><%= u.phone || '—' %></td>
+      <td><%= u.completed_rentals ?? '—' %></td><td><%= date(u.created_at) %></td>
+      <td>
+        <form class="inline-form" method="post" action="/admin/users/<%= u.id %>/role" data-autosubmit>
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <select name="role" <%= u.id === user.id ? 'disabled' : '' %>>
+            <% Object.entries(STATUS.role).forEach(([k, v]) => { %><option value="<%= k %>" <%= k === u.role ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </form>
+      </td>
+      <td>
+        <% if (u.id !== user.id) { %>
+        <form method="post" action="/admin/users/<%= u.id %>/block" data-confirm="<%= u.is_blocked ? 'Разблокировать' : 'Заблокировать' %> пользователя <%= u.full_name %>?">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="blocked" value="<%= u.is_blocked ? '0' : '1' %>">
+          <button class="btn btn-sm <%= u.is_blocked ? 'btn-primary' : 'btn-danger' %>"><%= u.is_blocked ? 'Разблокировать' : 'Заблокировать' %></button>
+        </form>
+        <% } else { %><span class="muted small">это вы</span><% } %>
+      </td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/footer') %>

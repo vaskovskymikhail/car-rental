@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<p class="crumbs"><a href="/cars">Каталог</a> / <%= car.class_name %> / <%= car.brand %> <%= car.model %></p>
+<div class="car-page">
+  <section>
+    <div class="card car-hero"><% if (car.image_id) { %><img src="/images/<%= car.image_id %>" alt="<%= car.brand %> <%= car.model %>"><% } %></div>
+    <h1><%= car.brand %> <%= car.model %>, <%= car.year %> <%- badge('car', car.status) %></h1>
+    <table class="table props">
+      <tr><th>Класс</th><td><%= car.class_name %></td><th>Коробка передач</th><td><%= car.transmission %></td></tr>
+      <tr><th>Топливо</th><td><%= car.fuel %></td><th>Мест</th><td><%= car.seats %></td></tr>
+      <tr><th>Цвет</th><td><%= car.color %></td><th>Пункт</th><td><%= car.branch_name %></td></tr>
+      <tr><th>Залог</th><td><%= money(car.deposit) %></td><th>Лимит пробега</th><td><%= car.daily_km_limit %> км/сут</td></tr>
+      <tr><th>Возраст водителя</th><td>от <%= car.min_driver_age %> лет</td><th>Стаж</th><td>от <%= car.min_experience %> лет</td></tr>
+    </table>
+    <h2>Тарифы</h2>
+    <table class="table">
+      <thead><tr><th>Длительность</th><th>Цена за сутки</th></tr></thead>
+      <tbody><% tariffs.forEach(t => { %>
+        <tr><td><%= t.min_days %><%= t.max_days ? '–' + t.max_days : '+' %> сут.</td><td><b><%= money(t.daily_rate) %></b></td></tr>
+      <% }) %></tbody>
+    </table>
+    <p class="small muted">Перепробег сверх лимита — <%= money(car.overmileage_fee) %> за 1 км. Просрочка возврата более 1 часа оплачивается почасово.</p>
+    <% if (busy.length) { %>
+      <h2>Занятые периоды</h2>
+      <ul class="busy"><% busy.forEach(p => { %><li><%= dateTime(p.start_at) %> — <%= dateTime(p.end_at) %></li><% }) %></ul>
+    <% } %>
+  </section>
+
+  <aside class="card booking-box">
+    <h2>Бронирование</h2>
+    <% if (!user) { %>
+      <p>Чтобы забронировать автомобиль, <a href="/login">войдите</a> или <a href="/register">зарегистрируйтесь</a>.</p>
+    <% } else if (user.role !== 'client') { %>
+      <p class="muted">Бронирование оформляется из учетной записи клиента.</p>
+    <% } %>
+    <form method="post" action="/bookings" id="booking-form" data-car="<%= car.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="carId" value="<%= car.id %>">
+      <label>Получение<input type="datetime-local" name="start" value="<%= start %>" required data-min-now></label>
+      <label>Возврат<input type="datetime-local" name="end" value="<%= end %>" required data-min-now></label>
+      <label>Пункт возврата
+        <select name="returnBranchId">
+          <% branches.forEach(b => { %><option value="<%= b.id %>" <%= b.id === car.branch_id ? 'selected' : '' %>><%= b.name %></option><% }) %>
+        </select></label>
+      <fieldset><legend>Дополнительные услуги</legend>
+        <% services.forEach(s => { %>
+          <label class="check"><input type="checkbox" name="services" value="<%= s.id %>"> <%= s.name %> <span class="muted">— <%= money(s.price) %><%= s.per_day ? '/сут' : '' %></span></label>
+        <% }) %>
+      </fieldset>
+      <label>Комментарий<textarea name="comment" rows="2" maxlength="300" placeholder="Например: нужна доставка к гостинице"></textarea></label>
+      <div class="quote" id="quote" aria-live="polite"><span class="muted">Укажите даты для расчета стоимости</span></div>
+      <button class="btn btn-accent btn-block" <%= user && user.role === 'client' ? '' : 'disabled' %>>Забронировать</button>
+    </form>
+  </aside>
+</div>
+<%- include('../partials/footer') %>

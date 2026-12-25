@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+<h1>Личный кабинет</h1>
+<div class="stats">
+  <div class="stat"><span>Уровень лояльности</span><b><%= loyalty.name %></b><small>скидка <%= loyalty.discountPct %> %</small></div>
+  <div class="stat"><span>Завершено аренд</span><b><%= loyalty.completed %></b><small><%= loyalty.nextName ? `до уровня «${loyalty.nextName}»: ${loyalty.toNext}` : 'максимальный уровень' %></small></div>
+  <div class="stat"><span>Сумма аренд</span><b><%= money(u.total_spent) %></b><small>за все время</small></div>
+</div>
+
+<div class="grid2 gap">
+  <form class="card" method="post" action="/profile">
+    <h2>Данные водителя</h2>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>ФИО<input name="fullName" required value="<%= u.full_name %>"></label>
+    <div class="grid2">
+      <label>Телефон<input name="phone" value="<%= u.phone || '' %>"></label>
+      <label>Дата рождения<input type="date" name="birthDate" value="<%= inputDate(u.birth_date) %>"></label>
+    </div>
+    <div class="grid2">
+      <label>Паспорт <small class="muted"><%= passport ? 'сохранен: ' + passport : 'не указан' %></small>
+        <input name="passport" placeholder="<%= passport ? 'оставьте пустым, чтобы не менять' : 'MP1234567' %>" autocomplete="off"></label>
+      <label>Водительское удостоверение <small class="muted"><%= license ? 'сохранено: ' + license : 'не указано' %></small>
+        <input name="license" placeholder="<%= license ? 'оставьте пустым, чтобы не менять' : '5AA 123456' %>" autocomplete="off"></label>
+    </div>
+    <label>Дата выдачи удостоверения<input type="date" name="licenseIssued" value="<%= inputDate(u.license_issued) %>"></label>
+    <p class="small muted">Номера документов хранятся в зашифрованном виде. В профиле видна только часть номера.</p>
+    <button class="btn btn-primary">Сохранить</button>
+  </form>
+  <form class="card" method="post" action="/profile/password">
+    <h2>Смена пароля</h2>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Текущий пароль<input type="password" name="oldPassword" required></label>
+    <label>Новый пароль<input type="password" name="newPassword" required minlength="8"></label>
+    <button class="btn btn-ghost">Изменить пароль</button>
+  </form>
+</div>
+
+<h2>Мои бронирования</h2>
+<table class="table">
+  <thead><tr><th>№</th><th>Автомобиль</th><th>Период</th><th>Сутки</th><th>Стоимость</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+  <% bookings.forEach(b => { %>
+    <tr><td><%= b.id %></td><td><%= b.brand %> <%= b.model %><br><small class="muted"><%= b.plate %></small></td>
+      <td><%= dateTime(b.start_at) %><br><%= dateTime(b.end_at) %></td><td><%= b.days %></td>
+      <td><%= money(b.total_cost) %></td><td><%- badge('booking', b.status) %></td>
+      <td><a class="btn btn-ghost btn-sm" href="/bookings/<%= b.id %>">Открыть</a></td></tr>
+  <% }) %>
+  <% if (!bookings.length) { %><tr><td colspan="7" class="empty">Бронирований пока нет. <a href="/cars">Перейти в каталог</a></td></tr><% } %>
+  </tbody>
+</table>
+<%- include('../partials/footer') %>

@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<h1>Техническое обслуживание</h1>
+<p class="muted">Автомобиль направляется на ТО автоматически, если до регламентного пробега осталось менее 500 км или при возврате зафиксированы повреждения.</p>
+<table class="table">
+  <thead><tr><th>Автомобиль</th><th>Причина</th><th>Пробег</th><th>Начало</th><th>Окончание</th><th>Стоимость</th><th></th></tr></thead>
+  <tbody>
+  <% items.forEach(m => { %>
+    <tr class="<%= m.finished_at ? '' : 'row-warn' %>">
+      <td><b><%= m.brand %> <%= m.model %></b><br><small class="muted"><%= m.plate %></small></td>
+      <td><%= m.reason %></td><td><%= m.mileage.toLocaleString('ru-RU') %> км</td>
+      <td><%= dateTime(m.started_at) %></td><td><%= dateTime(m.finished_at) %></td>
+      <td><%= m.cost !== null ? money(m.cost) : '—' %></td>
+      <td><% if (!m.finished_at) { %>
+        <form class="inline-form" method="post" action="/manage/maintenance/<%= m.id %>/finish" data-confirm="Завершить обслуживание и вернуть автомобиль в парк?">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="number" name="cost" min="0" step="0.01" placeholder="Стоимость, BYN" required>
+          <button class="btn btn-primary btn-sm">Завершить</button>
+        </form>
+      <% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/footer') %>

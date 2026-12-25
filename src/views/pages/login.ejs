@@ -1,0 +1,13 @@
+<%- include('../partials/header') %>
+<div class="auth">
+  <form class="card auth-card" method="post" action="/login">
+    <h1>Вход в систему</h1>
+    <% if (typeof error !== 'undefined') { %><div class="alert alert-error"><%= error %></div><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Электронная почта<input type="email" name="email" required autocomplete="username" value="<%= typeof email !== 'undefined' ? email : '' %>"></label>
+    <label>Пароль<input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn-primary btn-block">Войти</button>
+    <p class="muted center">Нет учетной записи? <a href="/register">Зарегистрируйтесь</a></p>
+  </form>
+</div>
+<%- include('../partials/footer') %>

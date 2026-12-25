@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+<div class="page-head"><h1>Отчеты</h1>
+  <a class="btn btn-ghost" href="/reports.csv?from=<%= report.from %>&to=<%= report.to %>">⬇ Экспорт в CSV</a></div>
+<form class="card filters" method="get">
+  <label>С<input type="date" name="from" value="<%= report.from %>"></label>
+  <label>По<input type="date" name="to" value="<%= report.to %>"></label>
+  <div class="filters-actions"><button class="btn btn-primary">Сформировать</button></div>
+</form>
+<div class="stats">
+  <div class="stat"><span>Выручка от аренды</span><b><%= money(report.totalRent) %></b></div>
+  <div class="stat"><span>Штрафы и удержания</span><b><%= money(report.totalPenalties) %></b></div>
+  <div class="stat stat-info"><span>Итого поступлений</span><b><%= money(report.total) %></b></div>
+  <div class="stat"><span>Средняя загрузка парка</span><b><%= report.avgUtil.toLocaleString('ru-RU') %> %</b></div>
+</div>
+<section class="card">
+  <h2>Поступления по дням</h2>
+  <canvas id="revenue-chart" height="90" aria-label="График поступлений"></canvas>
+  <script type="application/json" id="revenue-data"><%- JSON.stringify(report.days) %></script>
+</section>
+<div class="grid2 gap">
+  <section class="card">
+    <h2>По пунктам выдачи</h2>
+    <table class="table"><thead><tr><th>Пункт</th><th>Бронирований</th><th>Выручка</th></tr></thead><tbody>
+      <% report.branches.forEach(b => { %><tr><td><%= b.name %></td><td><%= b.bookings %></td><td><%= money(b.revenue) %></td></tr><% }) %>
+    </tbody></table>
+  </section>
+  <section class="card">
+    <h2>Загрузка автопарка</h2>
+    <table class="table"><thead><tr><th>Автомобиль</th><th>Аренд</th><th>Загрузка</th></tr></thead><tbody>
+      <% report.utilization.forEach(c => { %>
+        <tr><td><%= c.brand %> <%= c.model %> <small class="muted"><%= c.plate %></small></td><td><%= c.rentals %></td>
+          <td><div class="bar"><span data-width="<%= c.pct %>"></span></div><small><%= c.pct.toLocaleString('ru-RU') %> %</small></td></tr>
+      <% }) %>
+    </tbody></table>
+  </section>
+</div>
+<script src="/static/vendor/chart.umd.js"></script>
+<%- include('../partials/footer') %>
